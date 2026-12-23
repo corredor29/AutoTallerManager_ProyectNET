@@ -303,9 +303,16 @@ public sealed class ServiceOrderService : IServiceOrderService
             ? string.Empty
             : $"{order.Vehicle.Model.Brand.BrandName.Value} {order.Vehicle.Model.ModelName.Value}".Trim();
 
+        var customer         = order.Appointment?.Customer?.Person;
+        var customerFullName = customer is null
+            ? string.Empty
+            : $"{customer.FirstName.Value} {customer.LastName.Value}".Trim();
+
         return new ServiceOrderDto
         {
             Id                  = order.Id,
+            CustomerId          = order.Appointment?.CustomerId,
+            CustomerName        = customerFullName,
             VehicleId           = order.VehicleId,
             VehicleVin          = order.Vehicle?.VIN.Value         ?? string.Empty,
             VehicleDisplayName  = vehicleDisplayName,

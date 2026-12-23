@@ -1,3 +1,5 @@
+using Api.Security;
+using Microsoft.AspNetCore.Authorization;
 using Application.Contracts.Services;
 using Application.Requests.PartSuppliers;
 using Microsoft.AspNetCore.Mvc;
@@ -6,6 +8,7 @@ namespace Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize(Roles = AppRoles.Staff)]
 public sealed class PartSuppliersController : ControllerBase
 {
     private readonly IPartSupplierService _partSupplierService;
@@ -35,6 +38,7 @@ public sealed class PartSuppliersController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = AppRoles.Admin)]
     public async Task<IActionResult> Create([FromBody] CreatePartSupplierRequest request)
     {
         var item = await _partSupplierService.CreateAsync(request);
@@ -42,6 +46,7 @@ public sealed class PartSuppliersController : ControllerBase
     }
 
     [HttpPut("{id:int}")]
+    [Authorize(Roles = AppRoles.Admin)]
     public async Task<IActionResult> Update(int id, [FromBody] UpdatePartSupplierRequest request)
     {
         var updated = await _partSupplierService.UpdateAsync(id, request);
@@ -54,6 +59,7 @@ public sealed class PartSuppliersController : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = AppRoles.Admin)]
     public async Task<IActionResult> Delete(int id)
     {
         var removed = await _partSupplierService.DeleteAsync(id);

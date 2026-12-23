@@ -1,3 +1,5 @@
+using Api.Security;
+using Microsoft.AspNetCore.Authorization;
 using Application.Contracts.Services;
 using Application.Requests.PurchaseOrderDetails;
 using Microsoft.AspNetCore.Mvc;
@@ -6,6 +8,7 @@ namespace Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize(Roles = AppRoles.Staff)]
 public sealed class PurchaseOrderDetailsController : ControllerBase
 {
     private readonly IPurchaseOrderDetailService _purchaseOrderDetailService;
@@ -35,6 +38,7 @@ public sealed class PurchaseOrderDetailsController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = AppRoles.Admin)]
     public async Task<IActionResult> Create([FromBody] CreatePurchaseOrderDetailRequest request)
     {
         var detail = await _purchaseOrderDetailService.CreateAsync(request);
@@ -42,6 +46,7 @@ public sealed class PurchaseOrderDetailsController : ControllerBase
     }
 
     [HttpPut("{id:int}")]
+    [Authorize(Roles = AppRoles.Admin)]
     public async Task<IActionResult> Update(int id, [FromBody] UpdatePurchaseOrderDetailRequest request)
     {
         var updated = await _purchaseOrderDetailService.UpdateAsync(id, request);
@@ -54,6 +59,7 @@ public sealed class PurchaseOrderDetailsController : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = AppRoles.Admin)]
     public async Task<IActionResult> Delete(int id)
     {
         var removed = await _purchaseOrderDetailService.DeleteAsync(id);

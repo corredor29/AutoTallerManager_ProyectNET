@@ -109,8 +109,17 @@ namespace Infrastructure.Services
             };
         }
 
-        public async Task<AuthResponseDto> RegisterAsync(RegisterRequest request)
+        public async Task<AuthResponseDto> RegisterAsync(RegisterRequest request, bool canAssignRole = false)
         {
+            // Se valida antes de guardar nada: un rol inexistente no deja una cuenta a medias.
+            Role? assignedRole = null;
+            if (canAssignRole && !string.IsNullOrWhiteSpace(request.Role))
+            {
+                var allRoles = await _dbContext.Roles.ToListAsync();
+                assignedRole = allRoles.FirstOrDefault(r => r.RoleName.Value == request.Role.Trim())
+                    ?? throw new InvalidOperationException("Role not found.");
+            }
+
             var emailParts  = request.Email.Trim().ToLowerInvariant()
                                 .Split('@', StringSplitOptions.RemoveEmptyEntries);
             var emailUser   = emailParts[0];
@@ -150,23 +159,19 @@ namespace Infrastructure.Services
             await _dbContext.Users.AddAsync(user);
             await _dbContext.SaveChangesAsync();
 
-            // ── Asignar rol según request, fallback a Receptionist ──
-            var allRoles     = await _dbContext.Roles.ToListAsync();
-            var roleName     = string.IsNullOrWhiteSpace(request.Role) ? "Receptionist" : request.Role.Trim();
-            var assignedRole = allRoles.FirstOrDefault(r => r.RoleName.Value == roleName)
-                ?? allRoles.FirstOrDefault(r => r.RoleName.Value == "Receptionist")
-                ?? throw new InvalidOperationException("Role not found.");
-
-            var userRole = new UserRole(user.Id, assignedRole.Id);
-            await _dbContext.UserRoles.AddAsync(userRole);
-            await _dbContext.SaveChangesAsync();
+            // ── El rol solo lo decide un administrador; sin él, la cuenta queda pendiente ──
+            if (assignedRole is not null)
+            {
+                await _dbContext.UserRoles.AddAsync(new UserRole(user.Id, assignedRole.Id));
+                await _dbContext.SaveChangesAsync();
+            }
 
             await _hub.Clients.All.SendAsync("Notification", new NotificationDto
             {
                 Type       = "create",
                 Entity     = "User",
                 RecordId   = user.Id,
-                Message    = $"New user {request.FirstName} {request.LastName} registered as {assignedRole.RoleName.Value}",
+                Message    = $"New user {request.FirstName} {request.LastName} registered as {assignedRole?.RoleName.Value ?? "pending role"}",
                 OccurredAt = DateTime.UtcNow
             });
 

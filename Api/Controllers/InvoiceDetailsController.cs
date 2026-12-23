@@ -1,3 +1,5 @@
+using Api.Security;
+using Microsoft.AspNetCore.Authorization;
 using Application.Contracts.Services;
 using Application.Requests.InvoiceDetails;
 using Microsoft.AspNetCore.Mvc;
@@ -6,6 +8,7 @@ namespace Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize(Roles = AppRoles.Staff)]
 public sealed class InvoiceDetailsController : ControllerBase
 {
     private readonly IInvoiceDetailService _invoiceDetailService;
@@ -35,6 +38,7 @@ public sealed class InvoiceDetailsController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = AppRoles.AdminOrReceptionist)]
     public async Task<IActionResult> Create([FromBody] CreateInvoiceDetailRequest request)
     {
         var detail = await _invoiceDetailService.CreateAsync(request);
@@ -42,6 +46,7 @@ public sealed class InvoiceDetailsController : ControllerBase
     }
 
     [HttpPut("{id:int}")]
+    [Authorize(Roles = AppRoles.AdminOrReceptionist)]
     public async Task<IActionResult> Update(int id, [FromBody] UpdateInvoiceDetailRequest request)
     {
         var updated = await _invoiceDetailService.UpdateAsync(id, request);
@@ -54,6 +59,7 @@ public sealed class InvoiceDetailsController : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = AppRoles.Admin)]
     public async Task<IActionResult> Delete(int id)
     {
         var removed = await _invoiceDetailService.DeleteAsync(id);

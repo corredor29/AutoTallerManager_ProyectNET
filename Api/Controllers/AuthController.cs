@@ -1,3 +1,4 @@
+using Api.Security;
 using Application.Contracts.Services;
 using Application.Requests.Auth;
 using Microsoft.AspNetCore.Authentication;
@@ -31,14 +32,15 @@ public sealed class AuthController : ControllerBase
         return Ok(result);
     }
 
-    // Permite registrar usuarios nuevos sin autenticación previa.
+    // Permite registrar usuarios nuevos sin autenticación previa: la cuenta nace sin rol.
+    // Solo un administrador puede elegir el rol al crear la cuenta.
     [AllowAnonymous]
     [HttpPost("register")]
     // Comparte la misma política de límite para evitar abuso del registro.
     [EnableRateLimiting("auth")]
     public async Task<IActionResult> Register([FromBody] RegisterRequest request)
     {
-        var result = await _authService.RegisterAsync(request);
+        var result = await _authService.RegisterAsync(request, canAssignRole: User.IsInRole(AppRoles.Admin));
         return Ok(result);
     }
 

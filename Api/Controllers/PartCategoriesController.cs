@@ -1,3 +1,5 @@
+using Api.Security;
+using Microsoft.AspNetCore.Authorization;
 using Application.Contracts.Services;
 using Application.Requests.PartCategories;
 using Microsoft.AspNetCore.Mvc;
@@ -6,6 +8,7 @@ namespace Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize(Roles = AppRoles.Staff)]
 public sealed class PartCategoriesController : ControllerBase
 {
     private readonly IPartCategoryService _partCategoryService;
@@ -35,6 +38,7 @@ public sealed class PartCategoriesController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = AppRoles.Admin)]
     public async Task<IActionResult> Create([FromBody] CreatePartCategoryRequest request)
     {
         var category = await _partCategoryService.CreateAsync(request);
@@ -42,6 +46,7 @@ public sealed class PartCategoriesController : ControllerBase
     }
 
     [HttpPut("{id:int}")]
+    [Authorize(Roles = AppRoles.Admin)]
     public async Task<IActionResult> Update(int id, [FromBody] UpdatePartCategoryRequest request)
     {
         var updated = await _partCategoryService.UpdateAsync(id, request);
@@ -54,6 +59,7 @@ public sealed class PartCategoriesController : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = AppRoles.Admin)]
     public async Task<IActionResult> Delete(int id)
     {
         var removed = await _partCategoryService.DeleteAsync(id);

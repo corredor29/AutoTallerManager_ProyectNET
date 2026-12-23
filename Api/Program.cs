@@ -97,7 +97,8 @@ var rateLimitOptions = builder.Configuration.GetSection(RouteRateLimitOptions.Se
     ?? new RouteRateLimitOptions();
 
 if (string.IsNullOrWhiteSpace(jwtOptions.Key))
-    throw new InvalidOperationException("JWT signing key is missing.");
+    throw new InvalidOperationException(
+        "JWT signing key is missing. Set Jwt:Key with dotnet user-secrets or the Jwt__Key variable.");
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -115,7 +116,9 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
     });
 
-builder.Services.AddAuthorization();
+// Toda ruta exige sesión salvo las marcadas con [AllowAnonymous].
+builder.Services.AddAuthorization(options =>
+    options.FallbackPolicy = options.DefaultPolicy);
 builder.Services.AddSignalR();
 builder.Services.AddRateLimiter(options =>
 {

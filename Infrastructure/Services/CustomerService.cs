@@ -420,6 +420,12 @@ namespace Infrastructure.Services
             catch { return "—"; }
         }
 
+        private static string? GetPrimaryPhoneWithCode(Customer c)
+        {
+            var phone = c.Person?.Phones?.FirstOrDefault(p => p.IsPrimary);
+            return phone is null ? null : $"{phone.PhoneCode?.Code.Value} {phone.PhoneNumber.Value}".Trim();
+        }
+
         private static CustomerDto MapToDto(Customer c) => new()
         {
             Id              = c.Id,
@@ -438,8 +444,7 @@ namespace Infrastructure.Services
                 FirstName    = c.Person.FirstName?.Value ?? string.Empty,
                 LastName     = c.Person.LastName?.Value  ?? string.Empty,
                 PrimaryEmail = GetPrimaryEmail(c),
-                PrimaryPhone = c.Person.Phones?
-                                 .FirstOrDefault(p => p.IsPrimary)?.PhoneNumber?.Value,
+                PrimaryPhone = GetPrimaryPhoneWithCode(c),
                 RegisteredAt = c.Person.RegisteredAt
             }
         };

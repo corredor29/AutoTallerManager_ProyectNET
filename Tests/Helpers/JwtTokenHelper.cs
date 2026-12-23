@@ -7,7 +7,7 @@ namespace AutoTallerManager.Tests.Helpers;
 
 internal static class JwtTokenHelper
 {
-    private const string Key      = "AutoTallerManager-SuperSecret-Key-Change-This-In-Production-2026";
+    internal const string Key      = "Tests-Only-Jwt-Key-Never-Used-Outside-The-Suite-2026";
     private const string Issuer   = "AutoTallerManager.Api";
     private const string Audience = "AutoTallerManager.Client";
 

@@ -12,6 +12,7 @@ public sealed class TestWebAppFactory : WebApplicationFactory<Program>, IAsyncLi
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
+        builder.UseSetting("Jwt:Key", JwtTokenHelper.Key);
         builder.ConfigureServices(services =>
         {
             // Remove existing Npgsql options registration (avoids dual-provider conflict)
