@@ -1,3 +1,5 @@
+using Api.Security;
+using Microsoft.AspNetCore.Authorization;
 using Application.Contracts.Services;
 using Application.Requests.ServiceTypes;
 using Microsoft.AspNetCore.Mvc;
@@ -6,6 +8,7 @@ namespace Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize(Roles = AppRoles.Staff)]
 public sealed class ServiceTypesController : ControllerBase
 {
     private readonly IServiceTypeService _serviceTypeService;
@@ -35,6 +38,7 @@ public sealed class ServiceTypesController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = AppRoles.Admin)]
     public async Task<IActionResult> Create([FromBody] CreateServiceTypeRequest request)
     {
         var serviceType = await _serviceTypeService.CreateAsync(request);
@@ -42,6 +46,7 @@ public sealed class ServiceTypesController : ControllerBase
     }
 
     [HttpPut("{id:int}")]
+    [Authorize(Roles = AppRoles.Admin)]
     public async Task<IActionResult> Update(int id, [FromBody] UpdateServiceTypeRequest request)
     {
         var updated = await _serviceTypeService.UpdateAsync(id, request);
@@ -54,6 +59,7 @@ public sealed class ServiceTypesController : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = AppRoles.Admin)]
     public async Task<IActionResult> Delete(int id)
     {
         var removed = await _serviceTypeService.DeleteAsync(id);

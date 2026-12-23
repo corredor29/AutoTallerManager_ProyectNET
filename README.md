@@ -57,11 +57,11 @@ cd AutoTallerManager_ProyectNET
 CREATE DATABASE AutoTaller;
 ```
 
-3. Ajustar la cadena de conexión en `Api/appsettings.json`:
+3. Definir la cadena de conexión y la clave JWT con `dotnet user-secrets` (no en `Api/appsettings.json`):
 
 ```json
 "ConnectionStrings": {
-  "DefaultConnection": "Host=localhost;Port=5432;Database=AutoTaller;Username=postgres;Password=TuPassword"
+  "DefaultConnection": "Host=localhost;Port=5432;Database=AutoTaller;Username=postgres;Password=<tu-contraseña>"
 }
 ```
 
@@ -88,7 +88,8 @@ dotnet build
 - `http://localhost:5500` (o puerto configurado)
 ### Backend (.NET)
 
-- **JWT**: revisa `Api/appsettings.json` en la sección `Jwt`. Cambiar la clave en producción.
+- **JWT**: la clave no está en el repositorio. En local: `dotnet user-secrets set "Jwt:Key" "<clave aleatoria larga>" --project Api`. En producción: variable `Jwt__Key`.
+- **Permisos**: toda ruta exige sesión. Las cuentas creadas desde el registro público nacen sin rol; un administrador se lo asigna.
 - **Rate limiting**: revisa `Api/appsettings.json` en la sección `RateLimiting`.
 - **CORS**: la política `AllowFront` permite orígenes locales (localhost:5500, 127.0.0.1:5500, localhost:3000).
 - **Database**: Configura la conexión a PostgreSQL en `ConnectionStrings`.
@@ -163,7 +164,7 @@ cd Proyect.net-Front-main
 
 ##  Configuración adicional
 
-- JWT: revisa `Api/appsettings.json` en la sección `Jwt`.
+- JWT: define `Jwt:Key` con user-secrets o con la variable `Jwt__Key`; sin ella la API no arranca.
 - Rate limiting: revisa `Api/appsettings.json` en la sección `RateLimiting`.
 - CORS: la política `AllowFront` permite orígenes locales comunes para desarrollo.
 

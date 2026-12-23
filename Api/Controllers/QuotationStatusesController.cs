@@ -1,3 +1,5 @@
+using Api.Security;
+using Microsoft.AspNetCore.Authorization;
 using Application.Contracts.Services;
 using Application.Requests.QuotationStatuses;
 using Microsoft.AspNetCore.Mvc;
@@ -6,6 +8,7 @@ namespace Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize(Roles = AppRoles.Staff)]
 public sealed class QuotationStatusesController : ControllerBase
 {
     private readonly IQuotationStatusService _quotationStatusService;
@@ -35,6 +38,7 @@ public sealed class QuotationStatusesController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = AppRoles.Admin)]
     public async Task<IActionResult> Create([FromBody] CreateQuotationStatusRequest request)
     {
         var status = await _quotationStatusService.CreateAsync(request);
@@ -42,6 +46,7 @@ public sealed class QuotationStatusesController : ControllerBase
     }
 
     [HttpPut("{id:int}")]
+    [Authorize(Roles = AppRoles.Admin)]
     public async Task<IActionResult> Update(int id, [FromBody] UpdateQuotationStatusRequest request)
     {
         var updated = await _quotationStatusService.UpdateAsync(id, request);
@@ -54,6 +59,7 @@ public sealed class QuotationStatusesController : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = AppRoles.Admin)]
     public async Task<IActionResult> Delete(int id)
     {
         var removed = await _quotationStatusService.DeleteAsync(id);

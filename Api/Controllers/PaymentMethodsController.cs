@@ -1,3 +1,5 @@
+using Api.Security;
+using Microsoft.AspNetCore.Authorization;
 using Application.Contracts.Services;
 using Application.Requests.PaymentMethods;
 using Microsoft.AspNetCore.Mvc;
@@ -6,6 +8,7 @@ namespace Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize(Roles = AppRoles.Staff)]
 public sealed class PaymentMethodsController : ControllerBase
 {
     private readonly IPaymentMethodService _paymentMethodService;
@@ -35,6 +38,7 @@ public sealed class PaymentMethodsController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = AppRoles.Admin)]
     public async Task<IActionResult> Create([FromBody] CreatePaymentMethodRequest request)
     {
         var method = await _paymentMethodService.CreateAsync(request);
@@ -42,6 +46,7 @@ public sealed class PaymentMethodsController : ControllerBase
     }
 
     [HttpPut("{id:int}")]
+    [Authorize(Roles = AppRoles.Admin)]
     public async Task<IActionResult> Update(int id, [FromBody] UpdatePaymentMethodRequest request)
     {
         var updated = await _paymentMethodService.UpdateAsync(id, request);
@@ -54,6 +59,7 @@ public sealed class PaymentMethodsController : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = AppRoles.Admin)]
     public async Task<IActionResult> Delete(int id)
     {
         var removed = await _paymentMethodService.DeleteAsync(id);

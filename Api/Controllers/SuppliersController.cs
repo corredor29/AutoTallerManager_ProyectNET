@@ -1,3 +1,5 @@
+using Api.Security;
+using Microsoft.AspNetCore.Authorization;
 using Application.Contracts.Services;
 using Application.Requests.Suppliers;
 using Microsoft.AspNetCore.Mvc;
@@ -6,6 +8,7 @@ namespace Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize(Roles = AppRoles.Staff)]
 public sealed class SuppliersController : ControllerBase
 {
     private readonly ISupplierService _supplierService;
@@ -35,6 +38,7 @@ public sealed class SuppliersController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = AppRoles.Admin)]
     public async Task<IActionResult> Create([FromBody] CreateSupplierRequest request)
     {
         var supplier = await _supplierService.CreateAsync(request);
@@ -42,6 +46,7 @@ public sealed class SuppliersController : ControllerBase
     }
 
     [HttpPut("{id:int}")]
+    [Authorize(Roles = AppRoles.Admin)]
     public async Task<IActionResult> Update(int id, [FromBody] UpdateSupplierRequest request)
     {
         var updated = await _supplierService.UpdateAsync(id, request);
@@ -54,6 +59,7 @@ public sealed class SuppliersController : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = AppRoles.Admin)]
     public async Task<IActionResult> Delete(int id)
     {
         var removed = await _supplierService.DeleteAsync(id);

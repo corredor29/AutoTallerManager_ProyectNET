@@ -1,3 +1,5 @@
+using Api.Security;
+using Microsoft.AspNetCore.Authorization;
 using Application.Contracts.Services;
 using Application.Requests.PurchaseOrders;
 using Microsoft.AspNetCore.Mvc;
@@ -6,6 +8,7 @@ namespace Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize(Roles = AppRoles.Staff)]
 public sealed class PurchaseOrdersController : ControllerBase
 {
     private readonly IPurchaseOrderService _purchaseOrderService;
@@ -35,6 +38,7 @@ public sealed class PurchaseOrdersController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = AppRoles.Admin)]
     public async Task<IActionResult> Create([FromBody] CreatePurchaseOrderRequest request)
     {
         var purchaseOrder = await _purchaseOrderService.CreateAsync(request);
@@ -42,6 +46,7 @@ public sealed class PurchaseOrdersController : ControllerBase
     }
 
     [HttpPut("{id:int}")]
+    [Authorize(Roles = AppRoles.Admin)]
     public async Task<IActionResult> Update(int id, [FromBody] UpdatePurchaseOrderRequest request)
     {
         var updated = await _purchaseOrderService.UpdateAsync(id, request);
@@ -54,6 +59,7 @@ public sealed class PurchaseOrdersController : ControllerBase
     }
 
     [HttpPut("{id:int}/status")]
+    [Authorize(Roles = AppRoles.Admin)]
     public async Task<IActionResult> ChangeStatus(int id, [FromBody] ChangePurchaseOrderStatusRequest request)
     {
         var updated = await _purchaseOrderService.ChangeStatusAsync(id, request);
@@ -66,6 +72,7 @@ public sealed class PurchaseOrdersController : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = AppRoles.Admin)]
     public async Task<IActionResult> Delete(int id)
     {
         var removed = await _purchaseOrderService.DeleteAsync(id);

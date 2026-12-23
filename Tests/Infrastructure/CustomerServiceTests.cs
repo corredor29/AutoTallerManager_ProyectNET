@@ -16,7 +16,7 @@ public sealed class CustomerServiceTests
     }
 
     private static CustomerService CreateService(AutoTallerDbContext db) =>
-        new(new CustomerRepository(db), db);
+        new(new CustomerRepository(db), db, NullHub.Instance);
 
     // ── CreateAsync ──────────────────────────────────────────────────
 
